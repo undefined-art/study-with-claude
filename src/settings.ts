@@ -1,4 +1,5 @@
 import { AbstractInputSuggest, App, PluginSettingTab, Setting, TFolder, getLanguage } from "obsidian";
+import { getApiKey, onDesktop, setApiKey } from "./backend.ts";
 import { LANGUAGE_NAMES, setLanguage, t, type Key } from "./i18n.ts";
 import type StudyPlugin from "./main.ts";
 
@@ -93,6 +94,13 @@ export class Fields {
 
   flag(key: FlagKey, name: Key, desc?: Key) {
     this.setting(name, desc).addToggle((c) => c.setValue(this.plugin.settings[key]).onChange((v) => void this.set(key, v)));
+  }
+
+  apiKey() {
+    this.setting("setApiKey", "setApiKeyDesc").addText((c) => {
+      c.inputEl.type = "password";
+      c.setValue(getApiKey(this.plugin.app)).onChange((value) => setApiKey(this.plugin.app, value));
+    });
   }
 
   language() {
@@ -191,7 +199,8 @@ export class StudySettingTab extends PluginSettingTab {
       fields.structure();
       fields.flag("autoDraft", "setAutoDraft", "setAutoDraftDesc");
     });
-    this.group("grpClaude", (fields) => fields.text("claudePath", "setClaudePath", "setClaudePathDesc"));
+    if (onDesktop()) this.group("grpClaude", (fields) => fields.text("claudePath", "setClaudePath", "setClaudePathDesc"));
+    else this.group("grpApi", (fields) => fields.apiKey());
   }
 
   // SettingGroup needs a newer Obsidian, so build the same markup by hand

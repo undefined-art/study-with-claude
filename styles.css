@@ -129,6 +129,9 @@
 .swc-stacked .setting-item-control textarea { width: 100%; }
 .swc-settings input[type="text"] { width: 220px; }
 
+.is-mobile .swc .swc-icon { width: 40px; height: 40px; }
+.is-mobile .swc .swc-composer button.swc-model { height: 40px; }
+
 .swc-field { width: 100%; box-sizing: border-box; resize: vertical; }
 .swc-status { margin: var(--size-4-2) 0; color: var(--text-muted); }
 .swc-status.is-ok { color: var(--text-success); }

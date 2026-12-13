@@ -169,6 +169,13 @@ export const en = {
   grpClaude: "Claude Code",
   setChatModelDesc: "Answers your questions. Also switchable under the input.",
   setNoteModelDesc: "Writes drafts and runs commands. A light one saves your limit.",
+  grpApi: "Claude API",
+  setApiKey: "Anthropic API key",
+  setApiKeyDesc: "Billed separately from your subscription. Stored only on this device.",
+  wizApiText: "Phones and tablets use the Anthropic API with your own key. It is billed per use, separately from your subscription.",
+  noApiKey: "Add your Anthropic API key in the plugin settings",
+  badApiKey: "The API key was rejected",
+  refused: "Claude declined to answer this",
   ok: "OK",
 };
 

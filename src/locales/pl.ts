@@ -160,5 +160,12 @@ export const pl: Record<Key, string> = {
   grpClaude: "Claude Code",
   setChatModelDesc: "Odpowiada na pytania. Można ją też zmienić pod polem tekstowym.",
   setNoteModelDesc: "Wypełnia szkice i wykonuje polecenia. Lekka oszczędza limit.",
+  grpApi: "Claude API",
+  setApiKey: "Klucz API Anthropic",
+  setApiKeyDesc: "Płatne osobno od subskrypcji. Przechowywany tylko na tym urządzeniu.",
+  wizApiText: "Telefony i tablety korzystają z API Anthropic z Twoim kluczem. Płacisz za zużycie, osobno od subskrypcji.",
+  noApiKey: "Dodaj klucz API Anthropic w ustawieniach wtyczki",
+  badApiKey: "Klucz API został odrzucony",
+  refused: "Claude odmówił odpowiedzi",
   ok: "OK",
 };

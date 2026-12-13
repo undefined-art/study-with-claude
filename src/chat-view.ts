@@ -1,6 +1,7 @@
 import { Component, ItemView, MarkdownRenderer, Menu, Notice, WorkspaceLeaf, setIcon, type TFile } from "obsidian";
 import { fitsLimit, kindOf, toBlock, TOTAL_LIMIT } from "./attachments.ts";
-import { chat, fetchUsage, type Usage } from "./claude.ts";
+import { chat, getApiKey, onDesktop } from "./backend.ts";
+import { fetchUsage, type Usage } from "./claude.ts";
 import { MODELS, modelName } from "./settings.ts";
 import { t } from "./i18n.ts";
 import type StudyPlugin from "./main.ts";
@@ -109,7 +110,8 @@ export class ChatView extends ItemView {
     this.inputEl.addEventListener("input", () => this.setSending(!!this.running));
     this.composerEl.addEventListener("click", (e) => e.target === this.composerEl && this.inputEl.focus());
     this.inputEl.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+      // on a touch keyboard Enter is the only way to make a new line
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || !onDesktop()) return;
       e.preventDefault();
       void this.send();
     });
@@ -120,7 +122,7 @@ export class ChatView extends ItemView {
       picker.value = "";
     });
     this.iconButton(footer, "paperclip", t("attach"), () => picker.click());
-    footer.createSpan({ cls: "swc-hint", text: t("askHint") });
+    footer.createSpan({ cls: "swc-hint", text: onDesktop() ? t("askHint") : "" });
     this.inputEl.addEventListener("paste", (e) => {
       const pasted = Array.from(e.clipboardData?.files ?? []);
       if (!pasted.length) return;
@@ -183,7 +185,8 @@ export class ChatView extends ItemView {
   }
 
   private async refreshUsage() {
-    if (this.readingUsage || !this.plugin.settings.setupDone) return;
+    // the API has no subscription limits to show
+    if (this.readingUsage || !this.plugin.settings.setupDone || !onDesktop()) return;
     this.readingUsage = true;
     try {
       this.usage = await fetchUsage(this.plugin.settings.claudePath, this.plugin.unloaded.signal);
@@ -661,6 +664,9 @@ export class ChatView extends ItemView {
       follow();
     };
 
+    // AbortSignal.any is missing on older iOS
+    this.plugin.unloaded.signal.addEventListener("abort", () => controller.abort(), { once: true, signal: controller.signal });
+
     try {
       await store.save(session); // save the question before the slow part
       this.plugin.settings.lastSessionId = session.id;
@@ -668,9 +674,10 @@ export class ChatView extends ItemView {
 
       const call = {
         bin: settings.claudePath,
+        apiKey: getApiKey(this.app),
         model: settings.chatModel,
         system: CHAT_SYSTEM,
-        signal: AbortSignal.any([controller.signal, this.plugin.unloaded.signal]),
+        signal: controller.signal,
       };
       const on = { text: onText, thinking: settings.showThinking ? onThinking : undefined };
       // new conversation: replay what we have
@@ -690,7 +697,7 @@ export class ChatView extends ItemView {
       };
 
       let result;
-      if (!session.claudeSessionId) result = await fresh();
+      if (!session.claudeSessionId || !onDesktop()) result = await fresh();
       else {
         try {
           const files = await this.readBlocks(attachments ?? []);
@@ -700,7 +707,7 @@ export class ChatView extends ItemView {
           result = await fresh();
         }
       }
-      session.claudeSessionId = result.sessionId;
+      session.claudeSessionId = result.sessionId || undefined;
       message.answer = result.text || answer;
       message.done = true;
     } catch (error) {

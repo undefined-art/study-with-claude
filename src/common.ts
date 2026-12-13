@@ -1,10 +1,10 @@
 import { App, Notice, TFile } from "obsidian";
-import { ask } from "./claude.ts";
+import { ask, getApiKey } from "./backend.ts";
 import type StudyPlugin from "./main.ts";
 
 export function askNotes<T = string>(plugin: StudyPlugin, system: string, prompt: string, schema?: object): Promise<T> {
   const { claudePath, noteModel } = plugin.settings;
-  return ask<T>({ bin: claudePath, model: noteModel, system, prompt, signal: plugin.unloaded.signal }, schema);
+  return ask<T>({ bin: claudePath, apiKey: getApiKey(plugin.app), model: noteModel, system, prompt, signal: plugin.unloaded.signal }, schema);
 }
 
 export async function withNotice(label: string, task: () => Promise<void>) {

@@ -160,5 +160,12 @@ export const de: Record<Key, string> = {
   grpClaude: "Claude Code",
   setChatModelDesc: "Beantwortet deine Fragen. Auch unter dem Eingabefeld umschaltbar.",
   setNoteModelDesc: "Schreibt Entwürfe und führt Befehle aus. Ein leichtes schont dein Limit.",
+  grpApi: "Claude API",
+  setApiKey: "Anthropic-API-Schlüssel",
+  setApiKeyDesc: "Wird getrennt vom Abo abgerechnet. Bleibt nur auf diesem Gerät.",
+  wizApiText: "Smartphones und Tablets nutzen die Anthropic-API mit deinem Schlüssel. Abgerechnet wird nach Verbrauch, getrennt vom Abo.",
+  noApiKey: "Trage deinen Anthropic-API-Schlüssel in den Plugin-Einstellungen ein",
+  badApiKey: "Der API-Schlüssel wurde abgelehnt",
+  refused: "Claude hat die Antwort abgelehnt",
   ok: "OK",
 };

@@ -1,11 +1,5 @@
-import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
 import { t } from "./i18n.ts";
 
-// --resume needs the same cwd
-const CWD = join(tmpdir(), "study-with-claude");
 // text only, no tools/MCP/hooks
 const BASE_ARGS = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config"];
 const BACKGROUND_TIMEOUT_MS = 180_000;
@@ -16,12 +10,21 @@ export interface Call {
   system: string;
   prompt: string;
   files?: object[]; // chat only
+  apiKey?: string; // mobile only
   signal: AbortSignal;
 }
 
+// node modules are loaded on use: this file also ships to phones, where they don't exist
+const node = () => ({
+  ...(require("node:child_process") as typeof import("node:child_process")),
+  ...(require("node:fs") as typeof import("node:fs")),
+  ...(require("node:os") as typeof import("node:os")),
+  ...(require("node:path") as typeof import("node:path")),
+});
+
 export function resolveBin(bin: string): string {
   const value = bin.trim() || "~/.local/bin/claude";
-  return value.startsWith("~/") ? join(homedir(), value.slice(2)) : value;
+  return value.startsWith("~/") ? node().join(node().homedir(), value.slice(2)) : value;
 }
 
 interface RunOptions {
@@ -32,14 +35,17 @@ interface RunOptions {
 }
 
 function run(bin: string, args: string[], { signal, input = "", onLine, timeout }: RunOptions) {
-  mkdirSync(CWD, { recursive: true });
+  const { spawn, mkdirSync, tmpdir, join } = node();
+  // --resume needs the same cwd
+  const cwd = join(tmpdir(), "study-with-claude");
+  mkdirSync(cwd, { recursive: true });
   const env = { ...process.env };
   delete env.ANTHROPIC_API_KEY; // use the subscription, not API billing
 
   return new Promise<{ stdout: string; stderr: string; code: number | null }>((resolve, reject) => {
     if (signal.aborted) return reject(new Error(t("stopped")));
     const path = resolveBin(bin);
-    const child = spawn(path, args, { cwd: CWD, env, timeout });
+    const child = spawn(path, args, { cwd, env, timeout });
     const stop = () => child.kill();
     signal.addEventListener("abort", stop, { once: true });
     let stdout = "";

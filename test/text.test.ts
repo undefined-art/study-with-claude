@@ -1,3 +1,4 @@
+import { chat as apiChat, strict } from "../src/api.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -138,4 +139,37 @@ test("subscription usage is read from /usage", () => {
     week: { percent: 92, resets: undefined },
   });
   assert.deepEqual(parseUsage("something else"), { fiveHours: undefined, week: undefined });
+});
+
+test("schemas are closed for the API", () => {
+  const out = strict({ type: "object", properties: { list: { type: "array", items: { type: "object", properties: {} } } } });
+  assert.equal(out.additionalProperties, false);
+  assert.equal(out.properties.list.items.additionalProperties, false);
+});
+
+test("mobile chat streams text and thinking from the API", async (context) => {
+  const events = [
+    { type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], usage: { input_tokens: 1, output_tokens: 1 } } },
+    { type: "content_block_start", index: 0, content_block: { type: "thinking", thinking: "", signature: "" } },
+    { type: "content_block_delta", index: 0, delta: { type: "thinking_delta", thinking: "hm" } },
+    { type: "content_block_stop", index: 0 },
+    { type: "content_block_start", index: 1, content_block: { type: "text", text: "" } },
+    { type: "content_block_delta", index: 1, delta: { type: "text_delta", text: "hello" } },
+    { type: "content_block_stop", index: 1 },
+    { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 2 } },
+    { type: "message_stop" },
+  ];
+  let body: any;
+  context.mock.method(globalThis, "fetch", async (_url: unknown, init: any) => {
+    body = JSON.parse(init.body);
+    const stream = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
+    return new Response(stream, { headers: { "content-type": "text/event-stream" } });
+  });
+  let text = "";
+  let thought = "";
+  const call = { bin: "", apiKey: "test-key", model: "sonnet", system: "s", prompt: "hi", signal: new AbortController().signal };
+  const result = await apiChat(call, { text: (c) => (text += c), thinking: (c) => (thought += c) });
+  assert.deepEqual([result.text, text, thought], ["hello", "hello", "hm"]);
+  assert.equal(body.model, "claude-sonnet-5-5");
+  assert.equal(body.fallbacks, "default");
 });

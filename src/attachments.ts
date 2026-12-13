@@ -16,9 +16,17 @@ export function kindOf(name: string): keyof typeof LIMITS | undefined {
 
 export const fitsLimit = (name: string, size: number) => size <= LIMITS[kindOf(name) ?? "text"];
 
+// no Buffer on mobile
+function base64(bytes: ArrayBuffer) {
+  const view = new Uint8Array(bytes);
+  let binary = "";
+  for (let i = 0; i < view.length; i += 0x8000) binary += String.fromCharCode(...view.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
 export function toBlock(name: string, bytes: ArrayBuffer): object {
   const kind = kindOf(name);
-  const data = () => Buffer.from(bytes).toString("base64");
+  const data = () => base64(bytes);
   if (kind === "image") return { type: "image", source: { type: "base64", media_type: IMAGES[extensionOf(name)], data: data() } };
   if (kind === "pdf") return { type: "document", source: { type: "base64", media_type: "application/pdf", data: data() } };
   return { type: "text", text: `<file name="${name}">\n${new TextDecoder().decode(bytes)}\n</file>` };

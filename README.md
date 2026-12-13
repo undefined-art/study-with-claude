@@ -8,9 +8,10 @@ This is an unofficial plugin, not affiliated with or endorsed by Anthropic or Ob
 
 ## Requirements
 
-* Obsidian 1.8.7 or later on desktop.
-* [Claude Code](https://claude.com/claude-code), installed and signed in.
-* A paid Claude plan that includes Claude Code.
+Obsidian 1.8.7 or later, and one of:
+
+* **Desktop:** [Claude Code](https://claude.com/claude-code), installed and signed in, with a paid Claude plan that includes it.
+* **Phone or tablet:** your own [Anthropic API key](https://platform.claude.com/), billed per use and separately from a Claude subscription.
 
 ## Features
 
@@ -20,16 +21,18 @@ This is an unofficial plugin, not affiliated with or endorsed by Anthropic or Ob
 * Get link suggestions and build maps of content.
 * Check your understanding: explain a topic in your own words and see what is missing.
 * Create flashcards (requires Spaced Repetition) and study plans (the board requires Kanban).
-* Switch models under the message box and track your subscription usage.
+* Switch models under the message box and track your subscription usage (desktop).
 * Use the interface in English, Russian, Polish, German or Belarusian.
 
 ## Privacy and data access
 
-**Network.** The plugin makes no network requests of its own. It runs Claude Code, which sends Anthropic the data needed to answer: your questions, the conversation, attached files and the note you are working on. Link suggestions and maps of content also send the titles and tags of your notes. The plugin collects no telemetry.
+**Network.** On desktop the plugin makes no network requests of its own: it runs Claude Code. On phones and tablets it calls the Anthropic API directly (`api.anthropic.com`). Either way, Anthropic receives the data needed to answer: your questions, the conversation, attached files and the note you are working on. Link suggestions and maps of content also send the titles and tags of your notes. The plugin collects no telemetry.
 
-**External program.** The plugin runs the `claude` command (`~/.local/bin/claude` by default, configurable in settings) with tools, MCP servers, hooks and plugins disabled. Claude can only return text, and the plugin writes all files. `ANTHROPIC_API_KEY` is removed from this process, so requests use your subscription and not API billing.
+**API key.** Used only on phones and tablets. It is kept in the app's local storage on that device, is not written to the vault and is not synced. The storage is not encrypted.
 
-**Files outside the vault.**
+**External program (desktop only).** The plugin runs the `claude` command (`~/.local/bin/claude` by default, configurable in settings) with tools, MCP servers, hooks and plugins disabled. Claude can only return text, and the plugin writes all files. `ANTHROPIC_API_KEY` is removed from this process, so requests use your subscription and not API billing.
+
+**Files outside the vault (desktop only).**
 
 * Claude Code runs in a `study-with-claude` folder in the system temporary directory.
 * Claude Code stores chat history in `~/.claude` so that conversations can be resumed.
@@ -47,7 +50,8 @@ The plugin stores its own session history in `sessions/` inside its folder.
 
 **Next: platforms and reliability**
 
-- [ ] Windows and Linux support (only macOS is supported today)
+- [ ] Windows and Linux support (desktop is tested on macOS only)
+- [ ] Testing on iOS and Android devices
 - [ ] Limit reset times in the interface language
 
 **Then: larger vaults and more control**

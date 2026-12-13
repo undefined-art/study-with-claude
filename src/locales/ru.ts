@@ -171,5 +171,12 @@ export const ru: Record<Key, string> = {
   grpClaude: "Claude Code",
   setChatModelDesc: "Отвечает на вопросы. Меняется и прямо под полем ввода.",
   setNoteModelDesc: "Заполняет черновики и выполняет команды. Лёгкая экономит лимит.",
+  grpApi: "Claude API",
+  setApiKey: "API-ключ Anthropic",
+  setApiKeyDesc: "Оплачивается отдельно от подписки. Хранится только на этом устройстве.",
+  wizApiText: "На телефонах и планшетах используется API Anthropic с вашим ключом. Он оплачивается по расходу, отдельно от подписки.",
+  noApiKey: "Добавьте API-ключ Anthropic в настройках плагина",
+  badApiKey: "API-ключ не принят",
+  refused: "Claude отказался отвечать на это",
   ok: "Готово",
 };

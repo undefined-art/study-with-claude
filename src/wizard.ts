@@ -1,4 +1,6 @@
 import { Modal, Setting } from "obsidian";
+import { checkKey } from "./api.ts";
+import { getApiKey, onDesktop, setApiKey } from "./backend.ts";
 import { checkConnection } from "./claude.ts";
 import { t, type Key } from "./i18n.ts";
 import type StudyPlugin from "./main.ts";
@@ -34,7 +36,7 @@ export class SetupWizard extends Modal {
     const fields = new Fields(this.plugin, body, () => this.render());
     [
       () => fields.language(),
-      () => this.connection(body),
+      () => (onDesktop() ? this.connection(body) : this.apiKey(body)),
       () => fields.folders(),
       () => fields.structure(),
       () => fields.behavior(),
@@ -86,6 +88,34 @@ export class SetupWizard extends Modal {
     };
     again.addEventListener("click", () => void check());
     void check();
+  }
+
+  private apiKey(el: HTMLElement) {
+    el.createEl("p", { text: t("wizApiText") });
+    const input = el.createEl("input", {
+      type: "password",
+      cls: "swc-field",
+      attr: { placeholder: "sk-ant-…", "aria-label": t("setApiKey"), autocomplete: "off" },
+    });
+    input.value = getApiKey(this.app);
+    input.addEventListener("input", () => setApiKey(this.app, input.value));
+    const row = el.createDiv({ cls: "swc-check" });
+    const status = row.createDiv({ cls: "swc-status", attr: { "aria-live": "polite" } });
+    const again = row.createEl("button", { text: t("wizCheck") });
+    again.addEventListener("click", async () => {
+      again.disabled = true;
+      status.className = "swc-status";
+      status.setText(t("wizChecking"));
+      try {
+        await checkKey(getApiKey(this.app), this.plugin.unloaded.signal);
+        status.addClass("is-ok");
+        status.setText(t("wizConnected"));
+      } catch (error) {
+        status.addClass("is-error");
+        status.setText(error instanceof Error ? error.message : String(error));
+      }
+      again.disabled = false;
+    });
   }
 
   private go(delta: number) {

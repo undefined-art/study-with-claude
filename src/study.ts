@@ -1,6 +1,6 @@
 // kept on the plugin so switching sessions doesn't cancel an update
 import { App, Notice, TFile } from "obsidian";
-import { ask } from "./claude.ts";
+import { ask, getApiKey } from "./backend.ts";
 import { t } from "./i18n.ts";
 import { attachmentHeadings, freePath, getFile, saveFinalNote, today } from "./notes.ts";
 import type { Message, Session, SessionStore } from "./sessions.ts";
@@ -71,6 +71,7 @@ export class Study {
     return ask<{ title: string; markdown: string }>(
       {
         bin: settings.claudePath,
+        apiKey: getApiKey(this.host.app),
         model: settings.noteModel,
         system: `You keep study notes. ${system}\nNote style: ${this.host.instructions()}\nWrite in ${language}. "title" is a short name of the topic (2-6 words). Do not repeat the title or frontmatter inside "markdown".`,
         prompt,

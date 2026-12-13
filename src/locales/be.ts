@@ -160,5 +160,12 @@ export const be: Record<Key, string> = {
   grpClaude: "Claude Code",
   setChatModelDesc: "Adkazvaje na pytanni. Mianiajecca i pad poliem uvodu.",
   setNoteModelDesc: "Zapaŭniaje čarnaviki i vykonvaje kamandy. Lohkaja ekanomić limit.",
+  grpApi: "Claude API",
+  setApiKey: "API-kluč Anthropic",
+  setApiKeyDesc: "Apłačvajecca asobna ad padpiski. Zachoŭvajecca tolki na hetaj pryładzie.",
+  wizApiText: "Na telefonach i planšetach vykarystoŭvajecca API Anthropic z vašym klučom. Apłata pa vydatku, asobna ad padpiski.",
+  noApiKey: "Dadajcie API-kluč Anthropic u naładach plahina",
+  badApiKey: "API-kluč nie pryniaty",
+  refused: "Claude admoviŭsia adkazvać na heta",
   ok: "Hatova",
 };

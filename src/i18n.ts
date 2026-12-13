@@ -17,7 +17,7 @@ export function setLanguage(choice: string, appLanguage: string) {
 
 export function t(key: Key, vars: Record<string, string | number> = {}): string {
   // {{title}} stays as is, only {title} is replaced
-  return current[key].replace(/(?<!\{)\{(\w+)\}(?!\})/g, (all, name) => String(vars[name] ?? all));
+  return current[key].replace(/\{\{\w+\}\}|\{(\w+)\}/g, (all, name) => String(vars[name] ?? all));
 }
 
 // the heading may have been written in another UI language
