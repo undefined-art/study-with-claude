@@ -1,7 +1,7 @@
 {
   "id": "study-with-claude",
   "name": "Study with Claude",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minAppVersion": "1.8.7",
   "description": "Ask Claude about whatever you are studying. It takes notes while you talk, so you can focus on understanding.",
   "author": "kischetwein",
